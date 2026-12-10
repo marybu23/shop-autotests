@@ -78,3 +78,29 @@ def test_product_required_fields(products):
         assert not missing_fields, (
             f"Missing fields: {missing_fields}"
         )
+
+
+@pytest.mark.api
+@pytest.mark.regression
+@pytest.mark.parametrize(
+    "field, expected_type",
+    [
+        ("product_id", int),
+        ("name", str),
+        ("description", str),
+        ("category", str),
+        ("manufacturer", str),
+        ("imageUrl", str),
+    ]
+)
+def test_product_field_type(products, field, expected_type):
+    assert isinstance(products, list)
+    assert products
+
+    for product in products:
+        assert field in product, f"Missing field: {field}"
+
+        assert type(product[field]) is expected_type, (
+            f"Product {product.get('product_id')}: "
+            f"field '{field}' has incorrect type"
+        )
