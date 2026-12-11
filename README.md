@@ -1,5 +1,7 @@
 # DemoShopping — Automated Tests
 
+[![Automated Tests](https://github.com/marybu23/shop-autotests/actions/workflows/tests.yml/badge.svg)](https://github.com/marybu23/shop-autotests/actions/workflows/tests.yml)
+
 Проект автоматизированного тестирования интернет-магазина DemoShopping на Python.
 
 Включает API-, UI- и E2E-тесты, автоматическую подготовку и очистку тестовых данных, генерацию Allure-отчётов и конфигурацию CI на GitHub Actions.
