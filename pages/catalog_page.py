@@ -39,6 +39,9 @@ class CatalogPage(BasePage):
         By.CSS_SELECTOR, ".add-to-cart-button"
     )
 
+    CART_LINK = (By.CSS_SELECTOR, "a[href='/cart']")
+    CART_COUNT = (By.ID, "cart-count")
+
     def open(self):
         self.driver.get(f"{BASE_URL}/")
 
@@ -239,4 +242,32 @@ class CatalogPage(BasePage):
 
         WebDriverWait(self.driver, TIMEOUT).until(
             lambda _: self.get_active_page() == page_number
+        )
+
+    def add_product_to_cart(self, product_id, quantity=1):
+        quantity_locator = (
+            By.ID, f"quantity-{product_id}"
+        )
+
+        button_locator = (
+            By.CSS_SELECTOR,
+            f".add-to-cart-button[data-product-id='{product_id}']"
+        )
+
+        quantity_input = self.find(quantity_locator)
+        quantity_input.clear()
+        quantity_input.send_keys(str(quantity))
+
+        self.click(button_locator)
+
+    def get_cart_count(self):
+        text = self.find(self.CART_COUNT).text
+
+        return int(text.strip("()").strip())
+
+    def open_cart(self):
+        self.click(self.CART_LINK)
+
+        WebDriverWait(self.driver, TIMEOUT).until(
+            EC.url_to_be(f"{BASE_URL}/cart")
         )
