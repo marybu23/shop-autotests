@@ -24,3 +24,5 @@ allure-report/
 # Test artifacts
 screenshots/
 logs/
+
+test-results.xml

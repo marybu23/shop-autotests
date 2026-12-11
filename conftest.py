@@ -3,6 +3,7 @@ import platform
 from uuid import uuid4
 from pathlib import Path
 from importlib.metadata import version
+import os
 
 import pytest
 import allure
@@ -251,6 +252,11 @@ def driver():
     options = webdriver.ChromeOptions()
 
     options.add_argument("--window-size=1440,1000")
+
+    if os.getenv("HEADLESS", "false").lower() == "true":
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
 
     browser = webdriver.Chrome(options=options)
 
