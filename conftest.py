@@ -6,7 +6,7 @@ from selenium import webdriver
 from data.product_data import generate_product
 from api.products_api import ProductsAPI
 from api.users_api import UsersAPI
-
+from api.cart_api import CartAPI
 
 @pytest.fixture
 def products_api():
@@ -172,3 +172,48 @@ def driver():
         yield browser
     finally:
         browser.quit()
+
+@pytest.fixture
+def cart_api(registered_user):
+    api = CartAPI(registered_user["token"])
+
+    try:
+        yield api
+
+    finally:
+        try:
+            response = api.get_cart()
+
+            if response.status_code == 200:
+                for item in response.json():
+                    delete_response = api.delete_product(
+                        item["cart_item_id"]
+                    )
+
+                    assert delete_response.status_code == 200, (
+                        "Failed to clean up cart: "
+                        f"{delete_response.text}"
+                    )
+
+            else:
+                assert response.status_code == 404, (
+                    f"Failed to get cart: {response.text}"
+                )
+
+                assert response.json().get("message") == (
+                    "Корзина пуста"
+                )
+
+        finally:
+            api.close()
+
+
+@pytest.fixture
+def unauthorized_cart_api():
+    api = CartAPI()
+
+    try:
+        yield api
+
+    finally:
+        api.close()
