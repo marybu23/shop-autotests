@@ -21,6 +21,19 @@ class LoginPage(BasePage):
         "div[style*='position: fixed'][style*='z-index: 1000']"
     )
 
+    REGISTER_USERNAME_INPUT = (
+        By.ID, "register-username"
+    )
+
+    REGISTER_PASSWORD_INPUT = (
+        By.ID, "register-password"
+    )
+
+    REGISTER_BUTTON = (
+        By.CSS_SELECTOR,
+        "#register-form button[type='submit']"
+    )
+
     def open(self):
         super().open(self.PATH)
 
@@ -43,3 +56,23 @@ class LoginPage(BasePage):
 
     def get_toast_message(self):
         return self.get_text(self.TOAST)
+
+
+    def register(self, username, password):
+        self.find(self.REGISTER_USERNAME_INPUT).clear()
+        self.find(self.REGISTER_USERNAME_INPUT).send_keys(username)
+
+        self.find(self.REGISTER_PASSWORD_INPUT).clear()
+        self.find(self.REGISTER_PASSWORD_INPUT).send_keys(password)
+
+        self.find(self.REGISTER_BUTTON).click()
+
+    def is_registration_form_displayed(self):
+        return all(
+            self.find(locator).is_displayed()
+            for locator in (
+                self.REGISTER_USERNAME_INPUT,
+                self.REGISTER_PASSWORD_INPUT,
+                self.REGISTER_BUTTON
+            )
+        )
