@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 
+from data.product_data import generate_product
 from api.products_api import ProductsAPI
 from api.users_api import UsersAPI
 
@@ -109,3 +110,50 @@ def register_user(users_api):
     assert not cleanup_errors, (
         f"Failed to clean up test users: {cleanup_errors}"
     )
+
+
+@pytest.fixture
+def product_data():
+    return generate_product()
+
+
+@pytest.fixture
+def created_product(products_api, product_data):
+    response = products_api.create_product(product_data)
+
+    assert response.status_code == 200
+
+    product_id = products_api.extract_product_id(
+        response.text
+    )
+
+    try:
+        yield {
+            "product_id": product_id,
+            "data": product_data
+        }
+
+    finally:
+        response = products_api.get_product_by_id(
+            product_id
+        )
+
+        if response.status_code == 200:
+            assert response.json()["name"] == product_data["name"], (
+                "Product identity mismatch"
+            )
+
+            response = products_api.delete_product(
+                product_id
+            )
+
+            assert response.status_code == 200
+
+            response = products_api.get_product_by_id(
+                product_id
+            )
+
+            assert response.status_code == 404
+
+        else:
+            assert response.status_code == 404
