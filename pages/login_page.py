@@ -16,6 +16,11 @@ class LoginPage(BasePage):
         "#login-form button[type='submit']"
     )
 
+    TOAST = (
+        By.CSS_SELECTOR,
+        "div[style*='position: fixed'][style*='z-index: 1000']"
+    )
+
     def open(self):
         super().open(self.PATH)
 
@@ -35,3 +40,6 @@ class LoginPage(BasePage):
         self.enter_username(username)
         self.enter_password(password)
         self.click_login()
+
+    def get_toast_message(self):
+        return self.get_text(self.TOAST)
