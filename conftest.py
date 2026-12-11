@@ -1,6 +1,5 @@
 from uuid import uuid4
 
-import jwt
 import pytest
 
 from api.products_api import ProductsAPI
@@ -58,12 +57,7 @@ def registered_user(users_api, user_data):
 
     token = response.json()["token"]
 
-    payload = jwt.decode(
-        token,
-        options={"verify_signature": False}
-    )
-
-    user_id = payload["id"]
+    user_id = users_api.get_user_id(token)
 
     yield {
         **user_data,
@@ -75,4 +69,43 @@ def registered_user(users_api, user_data):
 
     assert response.status_code == 200, (
         f"Failed to delete test user {user_id}"
+    )
+
+
+@pytest.fixture
+def register_user(users_api):
+    created_users = []
+
+    def register(username: str, password: str):
+        response = users_api.register(username, password)
+
+        if response.status_code == 200:
+            created_users.append((username, password))
+
+        return response
+
+    yield register
+
+    cleanup_errors = []
+
+    for username, password in created_users:
+        try:
+            response = users_api.login(username, password)
+
+            assert response.status_code == 200
+
+            token = response.json()["token"]
+            user_id = users_api.get_user_id(token)
+
+            response = users_api.delete_user(user_id)
+
+            assert response.status_code == 200
+
+        except Exception as error:
+            cleanup_errors.append(
+                f"{username}: {type(error).__name__}"
+            )
+
+    assert not cleanup_errors, (
+        f"Failed to clean up test users: {cleanup_errors}"
     )
