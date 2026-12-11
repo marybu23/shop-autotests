@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 
+from selenium import webdriver
 from data.product_data import generate_product
 from api.products_api import ProductsAPI
 from api.users_api import UsersAPI
@@ -157,3 +158,17 @@ def created_product(products_api, product_data):
 
         else:
             assert response.status_code == 404
+
+
+@pytest.fixture
+def driver():
+    options = webdriver.ChromeOptions()
+
+    options.add_argument("--window-size=1440,1000")
+
+    browser = webdriver.Chrome(options=options)
+
+    try:
+        yield browser
+    finally:
+        browser.quit()
